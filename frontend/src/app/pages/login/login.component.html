@@ -1,0 +1,13 @@
+<section class="conteneur page auth-page">
+  <div class="auth-intro"><p class="surtitre">Votre espace</p><h1>Heureux de vous retrouver.</h1><p class="intro">Retrouvez votre profil et les services associés à votre compte.</p></div>
+  <form class="surface panneau auth-form" #formulaire="ngForm" (ngSubmit)="connecter()">
+    <h2>Connexion</h2>
+    @if (compteCree) { <p class="message succes" role="status">Votre compte est créé. Vous pouvez vous connecter.</p> }
+    @if (indisponible && !erreur) { <p class="message">Le service de session est momentanément indisponible.</p> }
+    @if (erreur) { <p class="message erreur" role="alert">{{ erreur }}</p> }
+    <label>Email<input type="email" name="email" [(ngModel)]="identifiants.email" autocomplete="username" email required maxlength="255"></label>
+    <label>Mot de passe<input type="password" name="motDePasse" [(ngModel)]="identifiants.motDePasse" autocomplete="current-password" required></label>
+    <button class="bouton" [disabled]="formulaire.invalid || enCours || auth.sessionEnCours">{{ enCours ? 'Connexion…' : 'Se connecter' }}</button>
+    <p>Pas encore de compte ? <a routerLink="/inscription" class="lien">S’inscrire</a></p>
+  </form>
+</section>

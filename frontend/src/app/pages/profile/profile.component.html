@@ -1,0 +1,17 @@
+<section class="conteneur page">
+  <p class="surtitre">Votre espace</p><h1>Mon profil</h1>
+  @if (chargement) { <p class="message" role="status">Chargement du profil…</p> }
+  @if (erreur) { <p class="message erreur" role="alert">{{ erreur }}</p> }
+  @if (succes) { <p class="message succes" role="status">{{ succes }}</p> }
+  @if (profil; as compte) {
+    <form class="surface panneau profil champs" #formulaire="ngForm" (ngSubmit)="enregistrer()">
+      <div class="identite"><div class="initiales" aria-hidden="true">{{ compte.prenom[0] }}{{ compte.nom[0] }}</div><div><h2>{{ compte.prenom }} {{ compte.nom }}</h2><span class="badge">{{ compte.role }}</span></div></div>
+      <div class="champs deux">
+        <label>Prénom<input name="prenom" [(ngModel)]="noms.prenom" maxlength="100" required></label>
+        <label>Nom<input name="nom" [(ngModel)]="noms.nom" maxlength="100" required></label>
+      </div>
+      <label>Email<input [value]="compte.email" readonly></label>
+      <div><button class="bouton" [disabled]="formulaire.invalid || enCours">{{ enCours ? 'Enregistrement…' : 'Enregistrer' }}</button></div>
+    </form>
+  }
+</section>

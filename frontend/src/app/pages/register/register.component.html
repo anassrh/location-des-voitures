@@ -1,0 +1,16 @@
+<section class="conteneur page auth-page">
+  <div class="auth-intro"><p class="surtitre">Votre espace</p><h1>Votre prochain trajet commence ici.</h1><p class="intro">Créez votre compte pour réserver un véhicule et suivre vos demandes.</p></div>
+  <form class="surface panneau auth-form" #formulaire="ngForm" (ngSubmit)="inscrire()">
+    <h2>Créer un compte</h2>
+    @if (erreur) { <p class="message erreur" role="alert">{{ erreur }}</p> }
+    <div class="champs deux">
+      <label>Prénom<input name="prenom" [(ngModel)]="inscription.prenom" autocomplete="given-name" required maxlength="100"></label>
+      <label>Nom<input name="nom" [(ngModel)]="inscription.nom" autocomplete="family-name" required maxlength="100"></label>
+    </div>
+    <label>Email<input type="email" name="email" [(ngModel)]="inscription.email" autocomplete="email" email required maxlength="255"></label>
+    <label>Mot de passe<input type="password" name="motDePasse" [(ngModel)]="inscription.motDePasse" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+    <p class="intro">Au moins 8 caractères.</p>
+    <button class="bouton" [disabled]="formulaire.invalid || enCours">{{ enCours ? 'Création…' : 'S’inscrire' }}</button>
+    <p>Déjà inscrit ? <a routerLink="/connexion" class="lien">Se connecter</a></p>
+  </form>
+</section>

@@ -1,0 +1,32 @@
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="barre">
+  <div class="conteneur navigation">
+    <a class="marque" routerLink="/" (click)="menuOuvert = false" aria-label="AutoLoc, accueil">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 19 12 8h4l6 11M9 16h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Auto<span>Loc</span>
+    </a>
+    <button type="button" class="menu bouton secondaire" aria-controls="liens-navigation" [attr.aria-expanded]="menuOuvert" (click)="menuOuvert = !menuOuvert">Menu</button>
+    <nav id="liens-navigation" [class.ouvert]="menuOuvert" aria-label="Navigation principale">
+      <a routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }" (click)="menuOuvert = false">Accueil</a>
+      <a routerLink="/vehicules" routerLinkActive="actif" (click)="menuOuvert = false">Véhicules</a>
+      @if (auth.hasRole('CLIENT')) {
+        <a routerLink="/mes-reservations" routerLinkActive="actif" (click)="menuOuvert = false">Mes réservations</a>
+      }
+      @if (auth.hasRole('ADMIN', 'AGENT')) {
+        <a routerLink="/admin" routerLinkActive="actif" (click)="menuOuvert = false">Gestion</a>
+      }
+      @if (auth.isLoggedIn()) {
+        <a class="bouton secondaire" routerLink="/profil" (click)="menuOuvert = false">Mon profil</a>
+        <button type="button" class="bouton secondaire" [disabled]="auth.sessionEnCours" (click)="deconnecter()">
+          {{ deconnexionEnCours ? 'Déconnexion…' : 'Déconnexion' }}
+        </button>
+      } @else {
+        <a routerLink="/connexion" routerLinkActive="actif" (click)="menuOuvert = false">Connexion</a>
+        <a class="bouton" routerLink="/inscription" (click)="menuOuvert = false">Inscription</a>
+      }
+    </nav>
+  </div>
+  @if (erreurDeconnexion) {
+    <p class="conteneur message erreur" role="alert">{{ erreurDeconnexion }}</p>
+  }
+</header>

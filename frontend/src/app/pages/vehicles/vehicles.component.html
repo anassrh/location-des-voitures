@@ -1,0 +1,33 @@
+<section class="conteneur page">
+  <header><p class="surtitre">Catalogue</p><h1>Trouvez votre véhicule</h1><p class="intro">Filtrez les modèles et renseignez vos dates pour vérifier leur disponibilité.</p></header>
+  <div class="catalogue">
+    <form class="surface panneau filtres champs" (ngSubmit)="rechercher()">
+      <div class="titre-filtres"><h2>Filtres</h2><button class="bouton secondaire" type="button" [disabled]="chargement" (click)="reinitialiser()">Réinitialiser</button></div>
+      <label>Marque ou modèle<input type="search" name="recherche" [(ngModel)]="recherche" placeholder="Ex. Renault Clio"></label>
+      <label>Catégorie<select name="categorie" [(ngModel)]="categorieId">
+        <option [ngValue]="null">Toutes les catégories</option>
+        @for (categorie of categories; track categorie.id) { <option [ngValue]="categorie.id">{{ categorie.nom }}</option> }
+      </select></label>
+      <label>Prix maximum par jour (€)<input type="number" name="prixMax" [(ngModel)]="prixMax" min="0" step="0.01" placeholder="Sans limite"></label>
+      <label>Date de départ<input type="date" name="dateDebut" [(ngModel)]="dateDebut" [min]="aujourdHui"></label>
+      <label>Date de retour<input type="date" name="dateFin" [(ngModel)]="dateFin" [min]="dateDebut || aujourdHui"></label>
+      <button class="bouton" [disabled]="chargement">Rechercher</button>
+    </form>
+    <div class="resultats">
+      <div class="entete-section"><h2>{{ periode ? 'Véhicules disponibles' : 'Tous les véhicules' }}</h2>
+        @if (!chargement && !erreur) { <span class="badge">{{ resultats.length }} résultat(s)</span> }
+      </div>
+      @if (periode) { <p class="intro">Période vérifiée du {{ periode.dateDebut }} au {{ periode.dateFin }}.</p> }
+      @if (chargement) { <p class="message" role="status">Recherche en cours…</p> }
+      @else if (erreur) { <p class="message erreur" role="alert">{{ erreur }}</p> }
+      @else if (resultats.length === 0) { <p class="message">Aucun véhicule ne correspond à cette recherche.</p> }
+      @else {
+        <div class="grille-vehicules">
+          @for (vehicule of resultats; track vehicule.id) {
+            <app-vehicle-card [vehicule]="vehicule" [categorie]="categorie(vehicule.categorieId)" [periode]="periode"></app-vehicle-card>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

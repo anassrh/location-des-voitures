@@ -1,0 +1,4 @@
+.profil { max-width: 680px; }
+.identite { display: flex; align-items: center; gap: 1rem; margin-bottom: .5rem; }
+.identite h2 { font-size: 1.35rem; }
+.initiales { display: grid; place-items: center; min-width: 64px; min-height: 64px; background: #eaf0ff; color: var(--bleu); font-weight: 800; border-radius: 18px; text-transform: uppercase; }

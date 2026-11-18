@@ -1,0 +1,57 @@
+:root { color-scheme: light; --marine: #101e38; --bleu: #2356e9; --gris: #526178; --fond: #f7f9fc; --bordure: #e0e7f1; --ombre: 0 14px 38px #152d5b0d; font-family: Inter, system-ui, sans-serif; color: var(--marine); background: var(--fond); font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.5; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+button, input, select { font: inherit; }
+button, select { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .57; }
+:focus-visible { outline: 3px solid #7292ff; outline-offset: 3px; }
+h1, h2, h3 { line-height: 1.1; letter-spacing: -.035em; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); margin: .35rem 0 .7rem; }
+h2 { font-size: clamp(1.65rem, 3.5vw, 2.45rem); margin: .35rem 0 .75rem; }
+h3 { font-size: 1.18rem; }
+p { margin: .5rem 0 1rem; }
+.conteneur { width: min(1240px, calc(100% - 3rem)); margin-inline: auto; }
+.page { padding-block: clamp(1.75rem, 4vw, 3.8rem); }
+.section { padding-block: 2.2rem; }
+.surtitre { margin: 0; text-transform: uppercase; color: #2e52a3; font-size: .73rem; font-weight: 800; letter-spacing: .13em; }
+.intro { color: var(--gris); }
+.entete-section { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.15rem; }
+.grille-vehicules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.surface { background: white; border: 1px solid var(--bordure); border-radius: 20px; box-shadow: var(--ombre); }
+.bouton { display: inline-flex; justify-content: center; align-items: center; gap: .5rem; min-height: 44px; padding: .65rem 1rem; border-radius: 10px; border: 1px solid transparent; background: var(--bleu); color: white; font-weight: 700; font-size: .9rem; text-align: center; transition: background .18s, border-color .18s; }
+.bouton:hover:not(:disabled) { background: #1842bb; }
+.bouton.secondaire { background: white; border-color: var(--bordure); color: var(--marine); }
+.bouton.secondaire:hover:not(:disabled) { background: #edf3ff; border-color: #b4c4ed; }
+.bouton.danger { color: #a42336; background: #fff2f4; border-color: #f3d2d8; }
+.bouton.danger:hover:not(:disabled) { background: #ffe1e6; }
+.lien { color: #204aca; font-weight: 700; }
+.lien:hover { text-decoration: underline; }
+label { display: grid; align-content: start; gap: .35rem; font-weight: 650; font-size: .88rem; }
+input, select { width: 100%; min-width: 0; min-height: 44px; border: 1px solid #ccd6e5; border-radius: 9px; padding: .55rem .65rem; color: var(--marine); background: #fff; }
+input:read-only { background: #f1f4fa; }
+input::placeholder { color: #65758a; }
+.champs { display: grid; gap: .9rem; }
+.champs.deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.actions { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+.message { padding: .85rem 1rem; background: #eaf0fa; border-radius: 10px; color: #344968; }
+.message.erreur { background: #fff0f1; color: #92283a; }
+.message.succes { background: #e7f6ee; color: #195d3a; }
+.badge { display: inline-flex; border-radius: 99px; background: #e9efff; color: #29479c; font-weight: 750; font-size: .75rem; padding: .28rem .65rem; white-space: nowrap; }
+.badge.vert, .badge[data-statut="CONFIRMEE"], .badge[data-statut="TERMINEE"] { background: #e3f6ed; color: #136047; }
+.badge[data-statut="ANNULEE"] { background: #fce9ec; color: #a02e41; }
+.badge[data-statut="EN_ATTENTE"] { background: #fff2d6; color: #805414; }
+.table-zone { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; }
+th, td { border-bottom: 1px solid var(--bordure); padding: .9rem 1rem; white-space: nowrap; }
+th { font-size: .78rem; letter-spacing: .03em; color: var(--gris); background: #f2f6fc; }
+tbody tr:last-child td { border-bottom: none; }
+.panneau { padding: clamp(1.15rem, 3vw, 2rem); }
+.auth-page { display: grid; grid-template-columns: 1fr minmax(280px, .8fr); gap: clamp(1rem, 4vw, 4rem); align-items: center; max-width: 990px; min-height: 62vh; }
+.auth-intro { background: #eaf0f9; border-radius: 24px; padding: clamp(1.25rem, 4vw, 3rem); }
+.auth-intro h1 { font-size: clamp(2rem, 4vw, 3.3rem); }
+.auth-form { display: grid; gap: .9rem; }
+.auth-form p { margin: 0; }
+@media (max-width: 900px) { .grille-vehicules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .conteneur { width: calc(100% - 1.5rem); } .grille-vehicules, .champs.deux, .auth-page { grid-template-columns: 1fr; } .section { padding-block: 1.4rem; } }

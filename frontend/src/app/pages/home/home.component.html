@@ -1,0 +1,42 @@
+<section class="conteneur accueil">
+  <div class="hero">
+    <div class="hero-texte">
+      <p class="surtitre"><span></span> Location de véhicules</p>
+      <h1>La route<br>vous <em>attend.</em></h1>
+      <p class="intro">Choisissez vos dates, trouvez le véhicule qui vous convient et réservez en ligne.</p>
+      <a routerLink="/vehicules" class="lien">Explorer le catalogue <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="hero-photo"><img src="/hero.webp" alt="Voiture bleu nuit dans un studio lumineux" fetchpriority="high" (error)="remplacerPhoto($event)"></div>
+  </div>
+  <form class="recherche surface" #formulaire="ngForm" (ngSubmit)="rechercher()">
+    <div class="recherche-titre"><strong>Planifier une location</strong><small>Consultez les disponibilités par période.</small></div>
+    <label>Date de départ<input type="date" name="dateDebut" [(ngModel)]="dateDebut" [min]="aujourdHui" required></label>
+    <label>Date de retour<input type="date" name="dateFin" [(ngModel)]="dateFin" [min]="dateDebut || aujourdHui" required></label>
+    <button class="bouton" [disabled]="formulaire.invalid">Rechercher un véhicule <span aria-hidden="true">→</span></button>
+    @if (erreurPeriode) { <p class="message erreur" role="alert">{{ erreurPeriode }}</p> }
+  </form>
+</section>
+<section class="conteneur section">
+  <div class="entete-section">
+    <div><p class="surtitre">Le catalogue</p><h2>Nos véhicules</h2></div>
+    <a class="bouton secondaire" routerLink="/vehicules">Tous les véhicules <span aria-hidden="true">↗</span></a>
+  </div>
+  @if (chargement) { <p class="message" role="status">Chargement du catalogue…</p> }
+  @else if (erreur) { <p class="message erreur" role="alert">{{ erreur }}</p> }
+  @else if (vehicules.length === 0) { <p class="message">Aucun véhicule n’est encore enregistré.</p> }
+  @else {
+    <div class="grille-vehicules">
+      @for (vehicule of vehicules; track vehicule.id) {
+        <app-vehicle-card [vehicule]="vehicule" [categorie]="categorie(vehicule.categorieId)"></app-vehicle-card>
+      }
+    </div>
+  }
+</section>
+<section class="conteneur section fonctionnement">
+  <p class="surtitre">Réservation</p><h2>Comment ça marche ?</h2>
+  <div class="grille-vehicules">
+    <article><span aria-hidden="true">01</span><h3>Choisissez vos dates</h3><p>Indiquez le départ et le retour pour vérifier les disponibilités.</p></article>
+    <article><span aria-hidden="true">02</span><h3>Sélectionnez un véhicule</h3><p>Comparez les modèles, les catégories et les tarifs journaliers.</p></article>
+    <article><span aria-hidden="true">03</span><h3>Suivez votre réservation</h3><p>Connectez-vous pour réserver et retrouver votre demande dans votre espace.</p></article>
+  </div>
+</section>

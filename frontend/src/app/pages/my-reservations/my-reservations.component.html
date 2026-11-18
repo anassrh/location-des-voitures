@@ -1,0 +1,22 @@
+<section class="conteneur page">
+  <p class="surtitre">Votre espace</p><h1>Mes réservations</h1><p class="intro">Retrouvez vos dates, vos tarifs et l’état de chaque réservation.</p>
+  @if (chargement) { <p class="message" role="status">Chargement de vos réservations…</p> }
+  @if (erreur) { <p class="message erreur" role="alert">{{ erreur }}</p> }
+  @if (succes) { <p class="message succes" role="status">{{ succes }}</p> }
+  @if (!chargement && !erreur && reservations.length === 0) {
+    <div class="surface panneau"><h2>Aucune réservation</h2><a class="bouton" routerLink="/vehicules">Voir les véhicules</a></div>
+  }
+  <div class="liste">
+    @for (reservation of reservations; track reservation.id) {
+      <article class="surface panneau reservation">
+        <div><p class="surtitre">Réservation n°{{ reservation.id }}</p><h2>{{ libelleVehicule(reservation.vehiculeId) }}</h2>
+          <p class="intro">{{ reservation.dateDebut }} → {{ reservation.dateFin }} · {{ nombreJours(reservation.dateDebut, reservation.dateFin) }} jour(s)</p>
+        </div>
+        <div class="montant"><span class="badge" [attr.data-statut]="reservation.statut">{{ libelles[reservation.statut] }}</span><strong>{{ reservation.prixTotal | currency:'EUR' }}</strong></div>
+        @if (reservation.statut === 'EN_ATTENTE' || reservation.statut === 'CONFIRMEE') {
+          <button class="bouton danger" [disabled]="annulation !== null" (click)="annuler(reservation.id)">{{ annulation === reservation.id ? 'Annulation…' : 'Annuler' }}</button>
+        }
+      </article>
+    }
+  </div>
+</section>

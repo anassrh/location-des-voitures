@@ -1,0 +1,15 @@
+<article class="carte">
+  <a class="photo" [routerLink]="['/vehicules', vehicule.id]" [queryParams]="periode">
+    <img [src]="vehicule.photo || '/vehicule.svg'" [alt]="vehicule.marque + ' ' + vehicule.modele" loading="lazy" (error)="remplacerPhoto($event)">
+    <span class="badge" [class.vert]="periode || vehicule.statut === 'DISPONIBLE'">{{ periode ? 'Disponible sur ces dates' : libelles[vehicule.statut] }}</span>
+  </a>
+  <div class="corps">
+    <p class="surtitre">{{ categorie?.nom || 'Véhicule' }}</p>
+    <h3>{{ vehicule.marque }} {{ vehicule.modele }}</h3>
+    <p class="specs">{{ vehicule.annee }} <span>·</span> {{ vehicule.kilometrage | number }} km</p>
+    <div class="carte-bas">
+      @if (categorie; as tarif) { <div><strong>{{ tarif.tarifJournalier | currency:'EUR' }}</strong><small> / jour</small></div> }
+      <a class="bouton secondaire" [routerLink]="['/vehicules', vehicule.id]" [queryParams]="periode">Voir le détail <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</article>

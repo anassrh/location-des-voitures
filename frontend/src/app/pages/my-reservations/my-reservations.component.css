@@ -1,0 +1,6 @@
+.liste { display: grid; gap: .85rem; }
+.reservation { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 1.25rem; }
+.reservation h2 { font-size: 1.3rem; }
+.reservation p { margin-bottom: 0; }
+.montant { display: grid; gap: .4rem; justify-items: start; }
+@media (max-width: 650px) { .reservation { grid-template-columns: 1fr; gap: .7rem; } .reservation button { justify-self: start; } }

@@ -1,0 +1,10 @@
+header { margin-top: 1.4rem; }
+.detail { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr); align-items: start; gap: 1.25rem; }
+.fiche { overflow: hidden; }
+.fiche img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #eaf0f8; }
+.fiche p { margin: .65rem 0 0; color: var(--gris); }
+form h2 { font-size: 1.45rem; margin: 0; }
+.tarif { font-size: 1.4rem; font-weight: 800; margin: 0; }
+.tarif small { color: var(--gris); font-weight: 500; }
+.estimation { border-top: 1px solid var(--bordure); padding-top: .7rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .4rem; }
+@media (max-width: 750px) { .detail { grid-template-columns: 1fr; } }

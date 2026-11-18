@@ -1,0 +1,10 @@
+.gestion { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: start; gap: 1rem; margin-top: 1.25rem; }
+.sections { padding: .6rem; display: grid; gap: .3rem; }
+.sections button { text-align: left; background: transparent; border: 0; border-radius: 10px; padding: .75rem .85rem; color: var(--marine); font-weight: 700; }
+.sections button.actif, .sections button:hover { background: #e9efff; color: #204aca; }
+.vue { min-width: 0; }
+.vue h2 { font-size: 1.7rem; margin-top: 0; }
+.formulaire { display: grid; gap: .8rem; margin-bottom: 1rem; }
+.formulaire h3, .formulaire p { margin: 0; }
+.actions-cellule .bouton + .bouton { margin-left: .4rem; }
+@media (max-width: 740px) { .gestion { grid-template-columns: 1fr; } .sections { display: flex; flex-wrap: wrap; } .sections button { padding: .55rem .65rem; } }

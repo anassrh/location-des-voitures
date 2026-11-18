@@ -1,0 +1,33 @@
+<section class="conteneur page">
+  <a routerLink="/vehicules" class="lien">← Retour aux véhicules</a>
+  @if (chargement) { <p class="message" role="status">Chargement du véhicule…</p> }
+  @if (erreur) { <p class="message erreur" role="alert">{{ erreur }}</p> }
+  @if (vehicule; as voiture) {
+    <header><p class="surtitre">{{ categorie?.nom || 'Véhicule' }}</p><h1>{{ voiture.marque }} {{ voiture.modele }}</h1></header>
+    <div class="detail">
+      <article class="surface fiche">
+        <img [src]="voiture.photo || '/vehicule.svg'" [alt]="voiture.marque + ' ' + voiture.modele" (error)="remplacerPhoto($event)">
+        <div class="panneau"><span class="badge">{{ libelles[voiture.statut] }}</span><p>{{ voiture.annee }} · {{ voiture.kilometrage | number }} km</p></div>
+      </article>
+      <form class="surface panneau champs" #formulaire="ngForm" (ngSubmit)="reserver()">
+        <h2>Réserver ce véhicule</h2>
+        @if (categorie; as tarif) { <p class="tarif">{{ tarif.tarifJournalier | currency:'EUR' }} <small>/ jour</small></p> }
+        <label>Date de départ<input type="date" name="dateDebut" [(ngModel)]="dateDebut" [min]="aujourdHui" [disabled]="enCours || !!reservation" required></label>
+        <label>Date de retour<input type="date" name="dateFin" [(ngModel)]="dateFin" [min]="dateDebut || aujourdHui" [disabled]="enCours || !!reservation" required></label>
+        @if (jours > 0 && categorie) {
+          <p class="estimation">Estimation pour {{ jours }} jour(s) <strong>{{ categorie.tarifJournalier * jours | currency:'EUR' }}</strong></p>
+        }
+        @if (reservation; as resultat) {
+          <p class="message succes" role="status">Réservation n°{{ resultat.id }} enregistrée, en attente de confirmation. Total {{ resultat.prixTotal | currency:'EUR' }}.</p>
+          <a routerLink="/mes-reservations" class="bouton">Voir mes réservations</a>
+        } @else if (voiture.statut === 'EN_MAINTENANCE' || voiture.statut === 'HORS_SERVICE') {
+          <p class="message">Ce véhicule ne peut pas être réservé actuellement.</p>
+        } @else if (auth.isLoggedIn() && !auth.hasRole('CLIENT')) {
+          <p class="message">La réservation est réservée aux comptes client.</p>
+        } @else {
+          <button class="bouton" [disabled]="formulaire.invalid || enCours">{{ enCours ? 'Réservation…' : (auth.isLoggedIn() ? 'Réserver' : 'Se connecter pour réserver') }}</button>
+        }
+      </form>
+    </div>
+  }
+</section>

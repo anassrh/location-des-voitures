@@ -1,0 +1,54 @@
+services:
+  frontend:
+    build: ./frontend
+    environment:
+      API_UPSTREAM: backend:8081
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-4200}:80"
+    depends_on:
+      backend:
+        condition: service_started
+        restart: true
+    networks:
+      - acces
+      - interne
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/autoloc
+      DB_USERNAME: autoloc
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8081}:8081"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - acces
+      - interne
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: autoloc
+      POSTGRES_USER: autoloc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "autoloc", "-d", "autoloc"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks:
+      - interne
+
+networks:
+  acces:
+  interne:
+    internal: true
+
+volumes:
+  postgres_data:

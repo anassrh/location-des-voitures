@@ -1,0 +1,4 @@
+footer { margin-top: 2rem; background: var(--marine); color: #dbe4f3; padding-block: 2rem; }
+.conteneur { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.signature { color: white; font-size: 1.35rem; font-weight: 800; }
+p { margin: .25rem 0 0; color: #b8c7de; }
