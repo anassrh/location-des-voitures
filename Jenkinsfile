@@ -9,11 +9,11 @@ pipeline {
     }
 
     parameters {
-        string(name: 'NODE24_HOME', defaultValue: '', description: 'Dossier Node.js 24 contenant node.exe et npm.cmd. Vide si Node 24 est dans PATH.')
         string(name: 'DB_CREDENTIAL_ID', defaultValue: 'autoloc-ci-postgres-password', description: 'Identifiant Jenkins Credentials de type Secret text pour PostgreSQL CI.')
     }
 
     environment {
+        PATH = "${env.NODE24_HOME};${env.PATH}"
         FRONTEND_PORT = '24200'
         BACKEND_PORT = '28081'
         AUTOLOC_TEST_POSTGRES = 'false'
@@ -27,9 +27,6 @@ pipeline {
                 checkout scm
                 script {
                     env.COMPOSE_PROJECT_NAME = "autoloc-ci-${env.JOB_NAME.hashCode().toString().replace('-', 'n')}-${env.BUILD_NUMBER}"
-                    if (params.NODE24_HOME.trim()) {
-                        env.PATH = "${params.NODE24_HOME.trim()};${env.PATH}"
-                    }
                 }
             }
         }
@@ -44,12 +41,23 @@ pipeline {
                         Get-ChildItem -LiteralPath $dossier -Filter '*.xml' -ErrorAction SilentlyContinue |
                             Remove-Item
                     }
+                    if (-not $env:NODE24_HOME -or
+                        -not (Test-Path -LiteralPath "$env:NODE24_HOME/node.exe") -or
+                        -not (Test-Path -LiteralPath "$env:NODE24_HOME/npm.cmd")) {
+                        throw 'NODE24_HOME doit désigner le dossier contenant Node.js 24 et npm.'
+                    }
                     $nodeVersion = & node -p "process.versions.node"
                     if ($LASTEXITCODE -ne 0 -or $nodeVersion -notmatch '^24\\.') {
                         throw 'Node.js 24 requis. Renseigner NODE24_HOME ou corriger PATH.'
                     }
                     node --version
-                    npm.cmd --version
+                    $npmVersion = & npm.cmd --version
+                    if ($LASTEXITCODE -ne 0 -or $npmVersion -notmatch '^11\\.') {
+                        throw 'npm 11 requis dans NODE24_HOME.'
+                    }
+                    $npmVersion
+                    where.exe node
+                    where.exe npm.cmd
                     $maven = & mvn.cmd -version
                     if ($LASTEXITCODE -ne 0) { throw 'Maven indisponible.' }
                     $maven
