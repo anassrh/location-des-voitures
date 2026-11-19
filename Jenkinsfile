@@ -18,17 +18,18 @@ pipeline {
         BACKEND_PORT = '28081'
         AUTOLOC_TEST_POSTGRES = 'false'
         AUTOLOC_URL = 'http://localhost:24200'
-        AUTOLOC_COMPOSE_STARTED = 'false'
     }
 
     stages {
         stage('Checkout GitLab') {
             steps {
                 script {
+                    env.AUTOLOC_COMPOSE_STARTED = 'false'
+                    env.AUTOLOC_CI_PROJECT = "autoloc-ci-${env.JOB_NAME.hashCode().toString().replace('-', 'n')}-${env.BUILD_NUMBER}"
+                    env.COMPOSE_PROJECT_NAME = env.AUTOLOC_CI_PROJECT
                     def revision = checkout scm
                     env.AUTOLOC_TESTED_COMMIT = revision.GIT_COMMIT
                     env.AUTOLOC_CHECKOUT_BRANCH = revision.GIT_BRANCH
-                    env.COMPOSE_PROJECT_NAME = "autoloc-ci-${env.JOB_NAME.hashCode().toString().replace('-', 'n')}-${env.BUILD_NUMBER}"
                 }
             }
         }
@@ -124,7 +125,7 @@ pipeline {
                     '''
                     script { env.AUTOLOC_COMPOSE_STARTED = 'true' }
                     powershell '''
-                        docker compose --env-file .env.example up -d --no-build
+                        docker compose --env-file .env.example -f docker-compose.yml -p $env:AUTOLOC_CI_PROJECT up -d --no-build
                         if ($LASTEXITCODE -ne 0) { throw 'Démarrage Compose en échec.' }
                     '''
                 }
@@ -230,18 +231,51 @@ pipeline {
 
     post {
         always {
-            junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/TEST-*.xml,frontend/test-results/junit.xml,tests-e2e/target/surefire-reports/TEST-*.xml'
-            archiveArtifacts allowEmptyArchive: true, artifacts: 'tests-e2e/target/screenshots/*.png'
-        }
-        cleanup {
             script {
-                if (env.AUTOLOC_COMPOSE_STARTED == 'true') {
-                    withCredentials([string(credentialsId: params.DB_CREDENTIAL_ID, variable: 'POSTGRES_PASSWORD')]) {
-                        powershell '''
-                            docker compose --env-file .env.example logs --no-color --tail 60
-                            docker compose --env-file .env.example down --remove-orphans
-                            if ($LASTEXITCODE -ne 0) { throw 'Nettoyage Compose CI en échec.' }
-                        '''
+                try {
+                    try {
+                        junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/TEST-*.xml,frontend/test-results/junit.xml,tests-e2e/target/surefire-reports/TEST-*.xml'
+                    } finally {
+                        archiveArtifacts allowEmptyArchive: true, artifacts: 'tests-e2e/target/screenshots/*.png'
+                    }
+                } finally {
+                    if (env.AUTOLOC_COMPOSE_STARTED == 'true') {
+                        try {
+                            def projetAttendu = "autoloc-ci-${env.JOB_NAME.hashCode().toString().replace('-', 'n')}-${env.BUILD_NUMBER}"
+                            if (!env.AUTOLOC_CI_PROJECT?.startsWith('autoloc-ci-') ||
+                                    env.AUTOLOC_CI_PROJECT != projetAttendu) {
+                                error('Nettoyage refusé : le projet CI ne correspond pas au build courant.')
+                            }
+                            timeout(time: 3, unit: 'MINUTES') {
+                                // Compose exige une valeur pour interpoler le fichier, même pour down.
+                                // Cette valeur temporaire ne sert à aucune connexion PostgreSQL.
+                                withEnv(['POSTGRES_PASSWORD=compose-cleanup-only']) {
+                                    powershell '''
+                                        $ErrorActionPreference = 'Stop'
+                                        if ($env:AUTOLOC_CI_PROJECT -notmatch '^autoloc-ci-(n?[0-9]+)-[0-9]+$' -or
+                                            -not $env:AUTOLOC_CI_PROJECT.EndsWith("-$env:BUILD_NUMBER")) {
+                                            throw 'Nom du projet CI invalide.'
+                                        }
+                                        try {
+                                            docker compose --env-file .env.example -f docker-compose.yml -p $env:AUTOLOC_CI_PROJECT logs --no-color --tail 60
+                                            if ($LASTEXITCODE -ne 0) {
+                                                Write-Warning 'Lecture des logs CI impossible. Le nettoyage sera tout de même tenté.'
+                                            }
+                                        } finally {
+                                            docker compose --env-file .env.example -f docker-compose.yml -p $env:AUTOLOC_CI_PROJECT down --remove-orphans
+                                            if ($LASTEXITCODE -ne 0) { throw 'Nettoyage Compose CI en échec.' }
+                                        }
+                                    '''
+                                }
+                            }
+                        } catch (erreurNettoyage) {
+                            echo "ERREUR de nettoyage CI pour ${env.AUTOLOC_CI_PROJECT} : ${erreurNettoyage.message}"
+                            if (currentBuild.currentResult == 'SUCCESS' || currentBuild.currentResult == 'UNSTABLE') {
+                                currentBuild.result = 'FAILURE'
+                            }
+                        }
+                    } else {
+                        echo 'Aucun démarrage Compose CI tenté pour ce build : nettoyage sans objet.'
                     }
                 }
             }
