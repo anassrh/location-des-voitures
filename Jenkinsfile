@@ -24,8 +24,10 @@ pipeline {
     stages {
         stage('Checkout GitLab') {
             steps {
-                checkout scm
                 script {
+                    def revision = checkout scm
+                    env.AUTOLOC_TESTED_COMMIT = revision.GIT_COMMIT
+                    env.AUTOLOC_CHECKOUT_BRANCH = revision.GIT_BRANCH
                     env.COMPOSE_PROJECT_NAME = "autoloc-ci-${env.JOB_NAME.hashCode().toString().replace('-', 'n')}-${env.BUILD_NUMBER}"
                 }
             }
@@ -159,6 +161,69 @@ pipeline {
         stage('Tests Selenium') {
             steps {
                 bat 'mvn.cmd -B -ntp -f tests-e2e/pom.xml "-Dautoloc.url=%AUTOLOC_URL%" -Dautoloc.headless=true test'
+            }
+        }
+
+        stage('Docker Push') {
+            when {
+                expression {
+                    !env.CHANGE_ID &&
+                    (!env.BRANCH_NAME || env.BRANCH_NAME == 'main') &&
+                    env.AUTOLOC_CHECKOUT_BRANCH in ['main', 'origin/main', 'refs/heads/main', 'refs/remotes/origin/main']
+                }
+            }
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'autoloc-gitlab-registry',
+                        usernameVariable: 'REGISTRY_USERNAME', passwordVariable: 'REGISTRY_TOKEN')]) {
+                    powershell '''
+                        $ErrorActionPreference = 'Stop'
+                        $commit = & git rev-parse HEAD
+                        if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$' -or
+                            $commit -ne $env:AUTOLOC_TESTED_COMMIT) {
+                            throw 'Le commit courant ne correspond pas au checkout testé.'
+                        }
+                        $main = & git rev-parse refs/remotes/origin/main
+                        if ($LASTEXITCODE -ne 0 -or $main -ne $commit) {
+                            throw 'La publication exige le commit de origin/main.'
+                        }
+
+                        # Récupérer les images exactes des conteneurs qui ont passé Selenium.
+                        $images = @{}
+                        foreach ($service in 'backend', 'frontend') {
+                            $conteneurs = @(& docker ps -q --filter "label=com.docker.compose.project=$env:COMPOSE_PROJECT_NAME" --filter "label=com.docker.compose.service=$service")
+                            if ($LASTEXITCODE -ne 0 -or $conteneurs.Count -ne 1) {
+                                throw "Conteneur CI unique introuvable pour $service."
+                            }
+                            $image = & docker inspect --format '{{.Image}}' $conteneurs[0]
+                            if ($LASTEXITCODE -ne 0) { throw "Image CI introuvable pour $service." }
+                            $images[$service] = $image
+                        }
+                        $endpoint = & docker context inspect --format '{{.Endpoints.docker.Host}}'
+                        if ($LASTEXITCODE -ne 0 -or -not $endpoint) { throw 'Moteur Docker introuvable.' }
+                        $configuration = Join-Path ([System.IO.Path]::GetTempPath()) ('autoloc-registry-' + [guid]::NewGuid())
+                        New-Item -ItemType Directory -Path $configuration | Out-Null
+                        try {
+                            $env:REGISTRY_TOKEN | docker --config $configuration --host $endpoint login registry.gitlab.com --username $env:REGISTRY_USERNAME --password-stdin
+                            if ($LASTEXITCODE -ne 0) { throw 'Authentification au registre en échec.' }
+                            foreach ($service in 'backend', 'frontend') {
+                                $destination = "registry.gitlab.com/anasrhouzladi86/location-voitures/${service}:$commit"
+                                docker --config $configuration --host $endpoint tag $images[$service] $destination
+                                if ($LASTEXITCODE -ne 0) { throw "Création du tag en échec pour $service." }
+                                docker --config $configuration --host $endpoint push $destination
+                                if ($LASTEXITCODE -ne 0) { throw "Publication en échec pour $service." }
+                            }
+                        } finally {
+                            try {
+                                docker --config $configuration --host $endpoint logout registry.gitlab.com
+                                if ($LASTEXITCODE -ne 0) { throw 'Déconnexion du registre en échec.' }
+                            } finally {
+                                $fichier = Join-Path $configuration 'config.json'
+                                if (Test-Path -LiteralPath $fichier) { Remove-Item -LiteralPath $fichier }
+                                Remove-Item -LiteralPath $configuration
+                            }
+                        }
+                    '''
+                }
             }
         }
     }
