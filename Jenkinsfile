@@ -204,8 +204,43 @@ pipeline {
                         $configuration = Join-Path ([System.IO.Path]::GetTempPath()) ('autoloc-registry-' + [guid]::NewGuid())
                         New-Item -ItemType Directory -Path $configuration | Out-Null
                         try {
-                            $env:REGISTRY_TOKEN | docker --config $configuration --host $endpoint login registry.gitlab.com --username $env:REGISTRY_USERNAME --password-stdin
-                            if ($LASTEXITCODE -ne 0) { throw 'Authentification au registre en échec.' }
+                            Write-Host 'Registre ciblé : registry.gitlab.com'
+                            $usernamePresent = -not [string]::IsNullOrEmpty($env:REGISTRY_USERNAME)
+                            $tokenPresent = -not [string]::IsNullOrEmpty($env:REGISTRY_TOKEN)
+                            Write-Host "REGISTRY_USERNAME présente : $usernamePresent"
+                            Write-Host "REGISTRY_TOKEN présente : $tokenPresent"
+                            if (-not $usernamePresent -or -not $tokenPresent) {
+                                throw 'Credential du registre incomplet.'
+                            }
+                            if ($env:REGISTRY_USERNAME -match '["\\r\\n]') {
+                                throw 'Username du registre invalide.'
+                            }
+                            $demarrage = New-Object System.Diagnostics.ProcessStartInfo
+                            $demarrage.FileName = (Get-Command docker.exe -ErrorAction Stop).Source
+                            $demarrage.Arguments = '--config "{0}" --host "{1}" login registry.gitlab.com --username "{2}" --password-stdin' -f $configuration, $endpoint, $env:REGISTRY_USERNAME
+                            $demarrage.UseShellExecute = $false
+                            $demarrage.CreateNoWindow = $true
+                            $demarrage.RedirectStandardInput = $true
+                            $demarrage.RedirectStandardOutput = $true
+                            $demarrage.RedirectStandardError = $true
+                            $processus = New-Object System.Diagnostics.Process
+                            $processus.StartInfo = $demarrage
+                            try {
+                                if (-not $processus.Start()) { throw 'Démarrage de docker login impossible.' }
+                                $sortie = $processus.StandardOutput.ReadToEndAsync()
+                                $erreur = $processus.StandardError.ReadToEndAsync()
+                                # Écriture UTF-8 directe, sans BOM, conversion du pipeline ni ajout de fin de ligne.
+                                $octets = [System.Text.Encoding]::UTF8.GetBytes($env:REGISTRY_TOKEN)
+                                $processus.StandardInput.BaseStream.Write($octets, 0, $octets.Length)
+                                $processus.StandardInput.Close()
+                                $processus.WaitForExit()
+                                $null = $sortie.GetAwaiter().GetResult()
+                                $null = $erreur.GetAwaiter().GetResult()
+                                Write-Host "Code de retour de docker login : $($processus.ExitCode)"
+                                if ($processus.ExitCode -ne 0) { throw 'Authentification au registre en échec.' }
+                            } finally {
+                                $processus.Dispose()
+                            }
                             foreach ($service in 'backend', 'frontend') {
                                 $destination = "registry.gitlab.com/anasrhouzladi86/location-voitures/${service}:$commit"
                                 docker --config $configuration --host $endpoint tag $images[$service] $destination
